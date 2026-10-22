@@ -2,11 +2,21 @@ import os
 import json
 from typing import List
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from openai import OpenAI
 from datetime import datetime
 
 app = FastAPI(title="AutoGrader.AI API", version="1.0")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 client = OpenAI(
     base_url="http://localhost:11434/v1",
@@ -68,6 +78,14 @@ def run_llama_grading(prompt_text: str, rubric_text: str, student_submission: st
 
     return json.loads(raw_result)
 
+@app.get("/", response_class=HTMLResponse)
+def serve_frontend():
+    """Serve the local frontend dashboard directly from the root URL."""
+    if os.path.exists("index.html"):
+        with open("index.html", "r") as f:
+            return f.read()
+    return "<h1>index.html not found! Make sure it's in the project folder.</h1>"
+
 @app.post("/grade")
 def grade_endpoint(request: GradeRequest):
     try:
@@ -81,9 +99,6 @@ def grade_endpoint(request: GradeRequest):
 
 @app.post("/grade-batch")
 def grade_batch_endpoint(request: BatchGradeRequest):
-    """
-    API endpoint to grade multiple student submissions and automatically save a JSON report.
-    """
     reports_dir = "reports"
     os.makedirs(reports_dir, exist_ok=True)
     
@@ -100,11 +115,9 @@ def grade_batch_endpoint(request: BatchGradeRequest):
                 "grade_breakdown": grade_data
             })
 
-        # Generate a timestamped report file name
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         report_filename = os.path.join(reports_dir, f"api_batch_report_{timestamp}.json")
         
-        # Save results to the server's reports directory
         with open(report_filename, "w") as report_file:
             json.dump(results, report_file, indent=2)
 
