@@ -1,0 +1,1 @@
+Normalization is when you put all your data into one big table so you don't have to join them later.

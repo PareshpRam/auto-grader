@@ -1,0 +1,1 @@
+Data normalization reduces redundant data and enforces consistency across multiple related tables.

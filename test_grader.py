@@ -3,16 +3,14 @@ import json
 from openai import OpenAI
 
 # Initialize the OpenAI client pointing to your local Ollama server
-# (No API key needed! It runs 100% locally on your machine)
 client = OpenAI(
     base_url="http://localhost:11434/v1",
-    api_key="llama" # Ollama requires a dummy string here so the client doesn't complain
+    api_key="llama"
 )
 
-def test_grade_assignment(prompt_text, rubric_text, student_submission):
+def grade_submission(prompt_text, rubric_text, student_submission):
     """
-    Sends an assignment prompt, rubric, and student answer to your local Ollama instance 
-    and requests structured JSON evaluation feedback.
+    Sends a student submission to local Llama 3 and returns structured JSON feedback.
     """
     system_instruction = (
         "You are an assistant grader for college courses. "
@@ -32,7 +30,6 @@ def test_grade_assignment(prompt_text, rubric_text, student_submission):
     """
 
     try:
-        # Call the local model (e.g., llama3)
         response = client.chat.completions.create(
             model="llama3",
             messages=[
@@ -44,14 +41,13 @@ def test_grade_assignment(prompt_text, rubric_text, student_submission):
 
         raw_result = response.choices[0].message.content
         
-        # Clean up any markdown code blocks if the local model adds them
+        # Clean up markdown code blocks if present
         if "```json" in raw_result:
             raw_result = raw_result.split("```json")[1].split("```")[0].strip()
         elif "```" in raw_result:
             raw_result = raw_result.split("```")[1].split("```")[0].strip()
 
-        parsed_json = json.loads(raw_result)
-        return parsed_json
+        return json.loads(raw_result)
 
     except Exception as e:
         print(f"Error during local model call: {e}")
@@ -60,10 +56,30 @@ def test_grade_assignment(prompt_text, rubric_text, student_submission):
 if __name__ == "__main__":
     sample_prompt = "Explain why data normalization is important in relational databases."
     sample_rubric = "5 points: Clearly explains redundancy reduction. 5 points: Mentions data integrity."
-    sample_answer = "Data normalization helps reduce redundancy so we don't store duplicate data and keeps data integrity consistent across tables."
 
-    print("Sending test request to local Ollama (Llama 3)...")
-    result = test_grade_assignment(sample_prompt, sample_rubric, sample_answer)
+    submissions_dir = "submissions"
 
-    print("\n--- AI EVALUATION RESULT ---")
-    print(json.dumps(result, indent=2))
+    print(f"Scanning '{submissions_dir}' directory for student submissions...\n")
+
+    # Check if the folder exists
+    if not os.path.exists(submissions_dir):
+        print(f"Error: '{submissions_dir}' folder not found!")
+    else:
+        # Loop through all text files in the submissions folder
+        for filename in os.listdir(submissions_dir):
+            if filename.endswith(".txt"):
+                file_path = os.path.join(submissions_dir, filename)
+                
+                print(f"----------------------------------------")
+                print(f"Grading file: {filename}")
+                print(f"----------------------------------------")
+
+                # Read the student's file content
+                with open(file_path, "r") as f:
+                    student_answer = f.read().strip()
+
+                # Grade it using Llama 3
+                result = grade_submission(sample_prompt, sample_rubric, student_answer)
+
+                print(json.dumps(result, indent=2))
+                print("\n")
