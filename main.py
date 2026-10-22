@@ -128,3 +128,25 @@ def grade_batch_endpoint(request: BatchGradeRequest):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@app.get("/reports")
+def list_reports():
+    """List all saved batch evaluation report files."""
+    reports_dir = "reports"
+    if not os.path.exists(reports_dir):
+        return []
+    # Get all json files, sorted newest first
+    files = [f for f in os.listdir(reports_dir) if f.endswith(".json")]
+    files.sort(reverse=True)
+    return files
+
+@app.get("/reports/{filename}")
+def get_report(filename: str):
+    """Fetch the contents of a specific saved report."""
+    reports_dir = "reports"
+    file_path = os.path.join(reports_dir, filename)
+    if not os.path.exists(file_path):
+        raise HTTPException(status_code=404, detail="Report not found")
+    
+    with open(file_path, "r") as f:
+        return json.load(f)

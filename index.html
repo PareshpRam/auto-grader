@@ -27,7 +27,7 @@
         }
 
         .container {
-            max-width: 720px;
+            max-width: 800px;
             margin: 0 auto;
             background: var(--card-bg);
             border: 1px solid var(--border-color);
@@ -37,7 +37,7 @@
         }
 
         header {
-            margin-bottom: 32px;
+            margin-bottom: 24px;
             border-bottom: 1px solid var(--border-color);
             padding-bottom: 16px;
         }
@@ -55,6 +55,30 @@
             margin: 0;
         }
 
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            background: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background: var(--text-main);
+            color: white;
+            border-color: var(--text-main);
+        }
+
         .form-group {
             margin-bottom: 20px;
         }
@@ -69,7 +93,7 @@
             letter-spacing: 0.05em;
         }
 
-        textarea {
+        textarea, select {
             width: 100%;
             padding: 10px 12px;
             font-size: 14px;
@@ -83,17 +107,18 @@
             transition: border-color 0.15s ease;
         }
 
-        textarea:focus {
+        textarea:focus, select:focus {
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
-        #prompt { height: 80px; }
-        #rubric { height: 70px; }
-        #submission { height: 110px; }
+        #prompt, #batch-prompt { height: 75px; }
+        #rubric, #batch-rubric { height: 65px; }
+        #submission { height: 100px; }
+        #submissions-json { height: 140px; font-family: ui-monospace, monospace; font-size: 13px; }
 
-        button {
+        button.action-btn {
             background-color: var(--primary);
             color: white;
             border: none;
@@ -107,13 +132,20 @@
             margin-top: 8px;
         }
 
-        button:hover {
+        button.action-btn:hover {
             background-color: var(--primary-hover);
+        }
+
+        .section-view {
+            display: none;
+        }
+
+        .section-view.active {
+            display: block;
         }
 
         #result-container {
             margin-top: 30px;
-            display: none;
         }
 
         h3 {
@@ -143,39 +175,130 @@
             <p class="subtitle">Computer Science Capstone Evaluation Suite</p>
         </header>
 
-        <div class="form-group">
-            <label for="prompt">Assignment Prompt</label>
-            <textarea id="prompt">Explain why data normalization is important in relational databases.</textarea>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('single')">Single Evaluation</button>
+            <button class="tab-btn" onclick="switchTab('batch')">Batch Evaluation</button>
+            <button class="tab-btn" onclick="switchTab('history')">Report History</button>
         </div>
 
-        <div class="form-group">
-            <label for="rubric">Grading Rubric</label>
-            <textarea id="rubric">5 pts for correctness, 5 pts for completeness, 5 pts for clarity.</textarea>
+        <!-- SINGLE EVALUATION VIEW -->
+        <div id="single-view" class="section-view active">
+            <div class="form-group">
+                <label for="prompt">Assignment Prompt</label>
+                <textarea id="prompt">Explain why data normalization is important in relational databases.</textarea>
+            </div>
+            <div class="form-group">
+                <label for="rubric">Grading Rubric</label>
+                <textarea id="rubric">5 pts for correctness, 5 pts for completeness, 5 pts for clarity.</textarea>
+            </div>
+            <div class="form-group">
+                <label for="submission">Student Submission</label>
+                <textarea id="submission">Data normalization reduces redundant data and enforces consistency across multiple related tables.</textarea>
+            </div>
+            <button class="action-btn" onclick="gradeSingle()">Run Single Evaluation</button>
         </div>
 
-        <div class="form-group">
-            <label for="submission">Student Submission</label>
-            <textarea id="submission">Data normalization reduces redundant data and enforces consistency across multiple related tables.</textarea>
+        <!-- BATCH EVALUATION VIEW -->
+        <div id="batch-view" class="section-view">
+            <div class="form-group">
+                <label for="batch-prompt">Assignment Prompt</label>
+                <textarea id="batch-prompt">Explain why data normalization is important in relational databases.</textarea>
+            </div>
+            <div class="form-group">
+                <label for="batch-rubric">Grading Rubric</label>
+                <textarea id="batch-rubric">5 pts for correctness, 5 pts for completeness, 5 pts for clarity.</textarea>
+            </div>
+            <div class="form-group">
+                <label for="submissions-json">Student Submissions (JSON Array)</label>
+                <textarea id="submissions-json">[
+  {
+    "student_id": "student_alice",
+    "student_submission": "Data normalization reduces redundant data and enforces consistency across multiple related tables."
+  },
+  {
+    "student_id": "student_bob",
+    "student_submission": "Normalization is when you put everything into one giant table so you don't have to join them."
+  }
+]</textarea>
+            </div>
+            <button class="action-btn" onclick="gradeBatch()">Run Batch Evaluation & Save Report</button>
         </div>
 
-        <button onclick="gradeSubmission()">Run Evaluation</button>
+        <!-- REPORT HISTORY VIEW -->
+        <div id="history-view" class="section-view">
+            <div class="form-group">
+                <label for="report-select">Select Saved Report</label>
+                <select id="report-select" onchange="loadReportDetails()">
+                    <option value="">-- Load reports --</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="fetchReportsList()">Refresh Report List</button>
+        </div>
 
-        <div id="result-container">
+        <div id="result-container" style="display: none;">
             <h3>Evaluation Result</h3>
             <pre id="result"></pre>
         </div>
     </div>
 
     <script>
-        async function gradeSubmission() {
+        function switchTab(mode) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.section-view').forEach(view => view.classList.remove('active'));
+            document.getElementById('result-container').style.display = 'none';
+
+            if (mode === 'single') {
+                event.target.classList.add('active');
+                document.getElementById('single-view').classList.add('active');
+            } else if (mode === 'batch') {
+                event.target.classList.add('active');
+                document.getElementById('batch-view').classList.add('active');
+            } else if (mode === 'history') {
+                event.target.classList.add('active');
+                document.getElementById('history-view').classList.add('active');
+                fetchReportsList();
+            }
+        }
+
+        async function fetchReportsList() {
+            try {
+                const response = await fetch('http://127.0.0.1:8000/reports');
+                const reports = await response.json();
+                const select = document.getElementById('report-select');
+                select.innerHTML = '<option value="">-- Select a report file --</option>';
+                
+                reports.forEach(filename => {
+                    const opt = document.createElement('option');
+                    opt.value = filename;
+                    opt.textContent = filename;
+                    select.appendChild(opt);
+                });
+            } catch (error) {
+                console.error('Could not fetch reports list:', error);
+            }
+        }
+
+        async function loadReportDetails() {
+            const filename = document.getElementById('report-select').value;
+            if (!filename) return;
+
+            showResult(`Loading report: ${filename}...`);
+
+            try {
+                const response = await fetch(`http://127.0.0.1:8000/reports/${filename}`);
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult('Error loading report file.');
+            }
+        }
+
+        async function gradeSingle() {
             const prompt = document.getElementById('prompt').value;
             const rubric = document.getElementById('rubric').value;
             const submission = document.getElementById('submission').value;
-            const resultContainer = document.getElementById('result-container');
-            const resultPre = document.getElementById('result');
-
-            resultContainer.style.display = 'block';
-            resultPre.textContent = 'Processing evaluation with local Llama 3...';
+            
+            showResult('Processing single evaluation with local Llama 3...');
 
             try {
                 const response = await fetch('http://127.0.0.1:8000/grade', {
@@ -187,12 +310,49 @@
                         student_submission: submission
                     })
                 });
-
                 const data = await response.json();
-                resultPre.textContent = JSON.stringify(data, null, 2);
+                showResult(JSON.stringify(data, null, 2));
             } catch (error) {
-                resultPre.textContent = 'Connection error: Could not reach FastAPI server at 127.0.0.1:8000.\nEnsure Uvicorn is running.';
+                showResult('Connection error: Could not reach FastAPI server.');
             }
+        }
+
+        async function gradeBatch() {
+            const prompt = document.getElementById('batch-prompt').value;
+            const rubric = document.getElementById('batch-rubric').value;
+            let submissions;
+
+            try {
+                submissions = JSON.parse(document.getElementById('submissions-json').value);
+            } catch (e) {
+                showResult('Error: Student Submissions JSON is invalid.');
+                return;
+            }
+
+            showResult('Processing batch evaluation and saving report to server...');
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/grade-batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt_text: prompt,
+                        rubric_text: rubric,
+                        submissions: submissions
+                    })
+                });
+                const data = await response.json();
+                showResult(JSON.stringify(data, null, 2));
+            } catch (error) {
+                showResult('Connection error: Could not reach FastAPI server.');
+            }
+        }
+
+        function showResult(text) {
+            const container = document.getElementById('result-container');
+            const pre = document.getElementById('result');
+            container.style.display = 'block';
+            pre.textContent = text;
         }
     </script>
 </body>
