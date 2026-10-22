@@ -1,0 +1,12 @@
+[
+  {
+    "filename": "student_bob.txt",
+    "score": 0,
+    "feedback": "The submission does not demonstrate an understanding of data normalization. The student's explanation is incorrect, as normalization is actually about breaking down a large table into smaller, more focused tables to reduce redundancy and improve data integrity. The submission does not address either of the key points mentioned in the rubric, and therefore does not earn any points."
+  },
+  {
+    "filename": "student_alice.txt",
+    "score": 5,
+    "feedback": "Your submission clearly explains the importance of data normalization in reducing redundancy and improving data consistency. You also mention the role of normalization in enforcing consistency across related tables, which is a key aspect of data normalization. Well done! However, consider expanding on the benefits of data normalization, such as improved data integrity and query performance, to further strengthen your submission."
+  }
+]

@@ -1,6 +1,7 @@
 import os
 import json
 from openai import OpenAI
+from datetime import datetime
 
 # Initialize the OpenAI client pointing to your local Ollama server
 client = OpenAI(
@@ -58,10 +59,15 @@ if __name__ == "__main__":
     sample_rubric = "5 points: Clearly explains redundancy reduction. 5 points: Mentions data integrity."
 
     submissions_dir = "submissions"
+    reports_dir = "reports"
+    
+    # Ensure reports directory exists
+    os.makedirs(reports_dir, exist_ok=True)
 
     print(f"Scanning '{submissions_dir}' directory for student submissions...\n")
 
-    # Check if the folder exists
+    batch_results = []
+
     if not os.path.exists(submissions_dir):
         print(f"Error: '{submissions_dir}' folder not found!")
     else:
@@ -83,3 +89,22 @@ if __name__ == "__main__":
 
                 print(json.dumps(result, indent=2))
                 print("\n")
+
+                # Append to our batch report list
+                if result:
+                    batch_results.append({
+                        "filename": filename,
+                        "score": result.get("score"),
+                        "feedback": result.get("feedback")
+                    })
+
+        # Save the batch report to a JSON file with a timestamp
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        report_filename = os.path.join(reports_dir, f"grading_report_{timestamp}.json")
+        
+        with open(report_filename, "w") as report_file:
+            json.dump(batch_results, report_file, indent=2)
+
+        print(f"========================================")
+        print(f"Batch grading complete! Report saved to: {report_filename}")
+        print(f"========================================")
