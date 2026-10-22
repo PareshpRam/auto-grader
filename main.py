@@ -1,27 +1,34 @@
 import json
+from typing import List
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from openai import OpenAI
 
 app = FastAPI(title="AutoGrader.AI API", version="1.0")
 
-# Initialize the OpenAI client pointing to your local Ollama server
 client = OpenAI(
     base_url="http://localhost:11434/v1",
     api_key="llama"
 )
 
-# Define the expected request body structure using Pydantic
+# Model for a single student item in a batch request
+class StudentSubmissionItem(BaseModel):
+    student_id: str
+    student_submission: str
+
+# Request body for batch grading
+class BatchGradeRequest(BaseModel):
+    prompt_text: str
+    rubric_text: str
+    submissions: List[StudentSubmissionItem]
+
+# Request body for single grading
 class GradeRequest(BaseModel):
     prompt_text: str
     rubric_text: str
     student_submission: str
 
-@app.post("/grade")
-def grade_endpoint(request: GradeRequest):
-    """
-    API endpoint to grade a student submission using local Llama 3.
-    """
+def run_llama_grading(prompt_text: str, rubric_text: str, student_submission: str):
     system_instruction = (
         "You are an assistant grader for college courses. "
         "Evaluate the student's submission against the provided assignment prompt and rubric. "
@@ -35,34 +42,61 @@ def grade_endpoint(request: GradeRequest):
 
     user_content = f"""
     --- ASSIGNMENT PROMPT ---
-    {request.prompt_text}
+    {prompt_text}
 
     --- RUBRIC ---
-    {request.rubric_text}
+    {rubric_text}
 
     --- STUDENT SUBMISSION ---
-    {request.student_submission}
+    {student_submission}
     """
 
+    response = client.chat.completions.create(
+        model="llama3",
+        messages=[
+            {"role": "system", "content": system_instruction},
+            {"role": "user", "content": user_content}
+        ],
+        temperature=0.2
+    )
+
+    raw_result = response.choices[0].message.content
+    
+    if "```json" in raw_result:
+        raw_result = raw_result.split("```json")[1].split("```")[0].strip()
+    elif "```" in raw_result:
+        raw_result = raw_result.split("```")[1].split("```")[0].strip()
+
+    return json.loads(raw_result)
+
+@app.post("/grade")
+def grade_endpoint(request: GradeRequest):
     try:
-        response = client.chat.completions.create(
-            model="llama3",
-            messages=[
-                {"role": "system", "content": system_instruction},
-                {"role": "user", "content": user_content}
-            ],
-            temperature=0.2
+        return run_llama_grading(
+            request.prompt_text, 
+            request.rubric_text, 
+            request.student_submission
         )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
-        raw_result = response.choices[0].message.content
-        
-        # Clean up markdown code blocks if present
-        if "```json" in raw_result:
-            raw_result = raw_result.split("```json")[1].split("```")[0].strip()
-        elif "```" in raw_result:
-            raw_result = raw_result.split("```")[1].split("```")[0].strip()
-
-        return json.loads(raw_result)
-
+@app.post("/grade-batch")
+def grade_batch_endpoint(request: BatchGradeRequest):
+    """
+    API endpoint to grade multiple student submissions in a single HTTP request.
+    """
+    results = []
+    try:
+        for item in request.submissions:
+            grade_data = run_llama_grading(
+                request.prompt_text, 
+                request.rubric_text, 
+                item.student_submission
+            )
+            results.append({
+                "student_id": item.student_id,
+                "grade": grade_data
+            })
+        return {"batch_results": results}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
