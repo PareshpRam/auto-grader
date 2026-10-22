@@ -1,8 +1,10 @@
+import os
 import json
 from typing import List
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from openai import OpenAI
+from datetime import datetime
 
 app = FastAPI(title="AutoGrader.AI API", version="1.0")
 
@@ -11,18 +13,15 @@ client = OpenAI(
     api_key="llama"
 )
 
-# Model for a single student item in a batch request
 class StudentSubmissionItem(BaseModel):
     student_id: str
     student_submission: str
 
-# Request body for batch grading
 class BatchGradeRequest(BaseModel):
     prompt_text: str
     rubric_text: str
     submissions: List[StudentSubmissionItem]
 
-# Request body for single grading
 class GradeRequest(BaseModel):
     prompt_text: str
     rubric_text: str
@@ -83,8 +82,11 @@ def grade_endpoint(request: GradeRequest):
 @app.post("/grade-batch")
 def grade_batch_endpoint(request: BatchGradeRequest):
     """
-    API endpoint to grade multiple student submissions in a single HTTP request.
+    API endpoint to grade multiple student submissions and automatically save a JSON report.
     """
+    reports_dir = "reports"
+    os.makedirs(reports_dir, exist_ok=True)
+    
     results = []
     try:
         for item in request.submissions:
@@ -95,8 +97,21 @@ def grade_batch_endpoint(request: BatchGradeRequest):
             )
             results.append({
                 "student_id": item.student_id,
-                "grade": grade_data
+                "grade_breakdown": grade_data
             })
-        return {"batch_results": results}
+
+        # Generate a timestamped report file name
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        report_filename = os.path.join(reports_dir, f"api_batch_report_{timestamp}.json")
+        
+        # Save results to the server's reports directory
+        with open(report_filename, "w") as report_file:
+            json.dump(results, report_file, indent=2)
+
+        return {
+            "message": "Batch grading complete and report successfully saved on server!",
+            "report_path": report_filename,
+            "batch_results": results
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
