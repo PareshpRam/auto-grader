@@ -11,12 +11,17 @@ client = OpenAI(
 
 def grade_submission(prompt_text, rubric_text, student_submission):
     """
-    Sends a student submission to local Llama 3 and returns structured JSON feedback.
+    Sends a student submission to local Llama 3 and returns multi-criteria JSON feedback.
     """
     system_instruction = (
         "You are an assistant grader for college courses. "
         "Evaluate the student's submission against the provided assignment prompt and rubric. "
-        "Respond ONLY in valid JSON format with two keys: 'score' (number) and 'feedback' (string)."
+        "You MUST respond ONLY in valid JSON format with the following keys:\n"
+        "1. 'correctness_score' (number out of 5)\n"
+        "2. 'completeness_score' (number out of 5)\n"
+        "3. 'clarity_score' (number out of 5)\n"
+        "4. 'total_score' (sum of the above, out of 15)\n"
+        "5. 'feedback' (string containing detailed breakdown and suggestions)"
     )
 
     user_content = f"""
@@ -56,55 +61,56 @@ def grade_submission(prompt_text, rubric_text, student_submission):
 
 if __name__ == "__main__":
     sample_prompt = "Explain why data normalization is important in relational databases."
-    sample_rubric = "5 points: Clearly explains redundancy reduction. 5 points: Mentions data integrity."
+    sample_rubric = (
+        "- Correctness (5 pts): Accurately describes normalization and redundancy reduction.\n"
+        "- Completeness (5 pts): Mentions data integrity and related tables.\n"
+        "- Clarity (5 pts): Written clearly without technical confusion."
+    )
 
     submissions_dir = "submissions"
     reports_dir = "reports"
     
-    # Ensure reports directory exists
     os.makedirs(reports_dir, exist_ok=True)
 
-    print(f"Scanning '{submissions_dir}' directory for student submissions...\n")
+    print(f"Scanning '{submissions_dir}' directory for multi-criteria student grading...\n")
 
     batch_results = []
 
     if not os.path.exists(submissions_dir):
         print(f"Error: '{submissions_dir}' folder not found!")
     else:
-        # Loop through all text files in the submissions folder
         for filename in os.listdir(submissions_dir):
             if filename.endswith(".txt"):
                 file_path = os.path.join(submissions_dir, filename)
                 
                 print(f"----------------------------------------")
-                print(f"Grading file: {filename}")
+                print(f"Grading file (Multi-Criteria): {filename}")
                 print(f"----------------------------------------")
 
-                # Read the student's file content
                 with open(file_path, "r") as f:
                     student_answer = f.read().strip()
 
-                # Grade it using Llama 3
                 result = grade_submission(sample_prompt, sample_rubric, student_answer)
 
                 print(json.dumps(result, indent=2))
                 print("\n")
 
-                # Append to our batch report list
                 if result:
                     batch_results.append({
                         "filename": filename,
-                        "score": result.get("score"),
+                        "correctness_score": result.get("correctness_score"),
+                        "completeness_score": result.get("completeness_score"),
+                        "clarity_score": result.get("clarity_score"),
+                        "total_score": result.get("total_score"),
                         "feedback": result.get("feedback")
                     })
 
-        # Save the batch report to a JSON file with a timestamp
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        report_filename = os.path.join(reports_dir, f"grading_report_{timestamp}.json")
+        report_filename = os.path.join(reports_dir, f"multicriteria_report_{timestamp}.json")
         
         with open(report_filename, "w") as report_file:
             json.dump(batch_results, report_file, indent=2)
 
         print(f"========================================")
-        print(f"Batch grading complete! Report saved to: {report_filename}")
+        print(f"Multi-criteria grading complete! Report saved to: {report_filename}")
         print(f"========================================")

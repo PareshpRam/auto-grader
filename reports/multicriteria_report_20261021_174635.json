@@ -1,0 +1,18 @@
+[
+  {
+    "filename": "student_bob.txt",
+    "correctness_score": 1,
+    "completeness_score": 1,
+    "clarity_score": 2,
+    "total_score": 4,
+    "feedback": "Your submission does not accurately describe normalization. Normalization is actually the process of organizing data in a relational database to minimize data redundancy and improve data integrity. Your statement is incorrect and does not address the importance of normalization. Additionally, your submission does not mention data integrity or related tables, which are important aspects of normalization. To improve, please provide a clear and accurate description of normalization and its benefits. For example, you could explain how normalization helps to reduce data redundancy and improve data integrity by separating related data into different tables."
+  },
+  {
+    "filename": "student_alice.txt",
+    "correctness_score": 4,
+    "completeness_score": 3,
+    "clarity_score": 5,
+    "total_score": 12,
+    "feedback": "Your submission accurately describes the main purpose of data normalization, which is to reduce redundant data and enforce consistency. However, it would be more comprehensive if you mentioned the importance of data integrity and how normalization contributes to it. Additionally, you could have elaborated on the benefits of normalization, such as improved query performance and reduced data inconsistencies. Overall, your writing is clear and easy to understand, which is a strength. To improve, consider expanding on the importance of data integrity and providing more specific examples of how normalization benefits the database."
+  }
+]
