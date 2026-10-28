@@ -1,0 +1,26 @@
+{
+  "assignment_id": "assignment_02",
+  "title": "Python Functions",
+  "course": "Introduction to Programming",
+  "prompt_text": "Explain what a function is in Python. Describe one benefit of using functions and provide a short Python example that defines and calls a function.",
+  "rubric_text": "- Correctness (5 points): Correctly explains Python functions and their behavior.\n- Completeness (5 points): Explains a benefit and includes a function definition and function call.\n- Clarity (5 points): Explanation and code are readable and understandable.",
+  "max_score": 15,
+  "submissions": [
+    {
+      "student_id": "PY201",
+      "student_submission": "A function is a reusable block of code that performs a task. Functions reduce repeated code and make programs easier to maintain. Example: def greet(name): return 'Hello, ' + name. Calling print(greet('Mina')) displays Hello, Mina."
+    },
+    {
+      "student_id": "PY202",
+      "student_submission": "A function is code that you can use again. It helps avoid writing the same code multiple times. You define it with def, but I did not include an example."
+    },
+    {
+      "student_id": "PY203",
+      "student_submission": "Python functions are variables. You create one using the class keyword and it always runs automatically."
+    },
+    {
+      "student_id": "PY204",
+      "student_submission": "Functions help."
+    }
+  ]
+}

@@ -184,6 +184,14 @@
         <!-- SINGLE EVALUATION VIEW -->
         <div id="single-view" class="section-view active">
             <div class="form-group">
+                <label for="single-assignment-select">Load Test Assignment</label>
+                <select id="single-assignment-select"
+                        onchange="applyTestAssignment('single')">
+                    <option value="">-- Select a test assignment --</option>
+                </select>
+            </div>
+
+            <div class="form-group">
                 <label for="prompt">Assignment Prompt</label>
                 <textarea id="prompt">Explain why data normalization is important in relational databases.</textarea>
             </div>
@@ -200,6 +208,14 @@
 
         <!-- BATCH EVALUATION VIEW -->
         <div id="batch-view" class="section-view">
+            <div class="form-group">
+                <label for="batch-assignment-select">Load Test Assignment</label>
+                <select id="batch-assignment-select"
+                        onchange="applyTestAssignment('batch')">
+                    <option value="">-- Select a test assignment --</option>
+                </select>
+            </div>
+
             <div class="form-group">
                 <label for="batch-prompt">Assignment Prompt</label>
                 <textarea id="batch-prompt">Explain why data normalization is important in relational databases.</textarea>
@@ -354,6 +370,81 @@
             container.style.display = 'block';
             pre.textContent = text;
         }
+
+        let testAssignments = [];
+
+        async function loadTestAssignments() {
+            const selectors = [
+                document.getElementById("single-assignment-select"),
+                document.getElementById("batch-assignment-select")
+            ];
+
+            try {
+                const response = await fetch("/test-assignments");
+
+                if (!response.ok) {
+                    throw new Error("Could not load test assignments.");
+                }
+
+                testAssignments = await response.json();
+
+                selectors.forEach(select => {
+                    if (!select) return;
+
+                    select.innerHTML =
+                        '<option value="">-- Select a test assignment --</option>';
+
+                    testAssignments.forEach(assignment => {
+                        const option = document.createElement("option");
+                        option.value = assignment.assignment_id;
+                        option.textContent =
+                            assignment.title + " (" + assignment.course + ")";
+
+                        select.appendChild(option);
+                    });
+                });
+
+            } catch (error) {
+                console.error("Error loading test assignments:", error);
+            }
+        }
+
+        function applyTestAssignment(mode) {
+            const selectorId = mode === "single"
+                ? "single-assignment-select"
+                : "batch-assignment-select";
+
+            const selector = document.getElementById(selectorId);
+            const assignment = testAssignments.find(
+                item => item.assignment_id === selector.value
+            );
+
+            if (!assignment) return;
+
+            if (mode === "single") {
+                document.getElementById("prompt").value =
+                    assignment.prompt_text;
+
+                document.getElementById("rubric").value =
+                    assignment.rubric_text;
+
+                document.getElementById("submission").value =
+                    assignment.submissions[0]?.student_submission || "";
+
+            } else {
+                document.getElementById("batch-prompt").value =
+                    assignment.prompt_text;
+
+                document.getElementById("batch-rubric").value =
+                    assignment.rubric_text;
+
+                document.getElementById("submissions-json").value =
+                    JSON.stringify(assignment.submissions, null, 2);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", loadTestAssignments);
+
     </script>
 </body>
 </html>

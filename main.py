@@ -37,6 +37,45 @@ class GradeRequest(BaseModel):
     rubric_text: str
     student_submission: str
 
+# Test assignment data directory
+TEST_DATA_DIR = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "test_data"
+)
+
+
+@app.get("/test-assignments")
+def list_test_assignments():
+    """Return all test assignments for the website."""
+    if not os.path.isdir(TEST_DATA_DIR):
+        raise HTTPException(
+            status_code=500,
+            detail="The test_data directory was not found."
+        )
+
+    assignments = []
+
+    for filename in sorted(os.listdir(TEST_DATA_DIR)):
+        if not filename.endswith(".json"):
+            continue
+
+        file_path = os.path.join(TEST_DATA_DIR, filename)
+
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                assignment = json.load(f)
+
+            assignments.append(assignment)
+
+        except (json.JSONDecodeError, OSError) as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Could not read {filename}: {str(e)}"
+            )
+
+    return assignments
+
+
 def run_llama_grading(prompt_text: str, rubric_text: str, student_submission: str):
     system_instruction = (
         "You are an assistant grader for college courses. "

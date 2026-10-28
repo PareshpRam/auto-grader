@@ -1,0 +1,26 @@
+{
+  "assignment_id": "assignment_03",
+  "title": "Neural Network Activation Functions",
+  "course": "Introduction to Machine Learning",
+  "prompt_text": "Explain the purpose of an activation function in a neural network. Describe one commonly used activation function and give one reason it is useful.",
+  "rubric_text": "- Correctness (5 points): Accurately explains the role of activation functions, including introducing non-linearity.\n- Completeness (5 points): Names and describes a valid activation function and gives a reason for its use.\n- Clarity (5 points): Explanation is logically organized and understandable.",
+  "max_score": 15,
+  "submissions": [
+    {
+      "student_id": "ML301",
+      "student_submission": "An activation function transforms a neuron's weighted input into its output. Non-linear activation functions allow a neural network to learn complex patterns. ReLU returns zero for negative inputs and returns the input for positive inputs. It is simple to compute and can help reduce vanishing-gradient problems compared with sigmoid in some settings."
+    },
+    {
+      "student_id": "ML302",
+      "student_submission": "An activation function decides the output of a neuron. ReLU is a common one and changes negative values to zero."
+    },
+    {
+      "student_id": "ML303",
+      "student_submission": "An activation function stores the training data in the network. ReLU makes all values negative and is used to save memory."
+    },
+    {
+      "student_id": "ML304",
+      "student_submission": "Activation functions are used in neural networks."
+    }
+  ]
+}

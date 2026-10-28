@@ -1,0 +1,26 @@
+{
+  "assignment_id": "assignment_01",
+  "title": "Database Normalization",
+  "course": "Introduction to Databases",
+  "prompt_text": "Explain why data normalization is important in relational databases. Describe how it reduces redundant data, improves data integrity, and organizes information across related tables. Include one concrete example.",
+  "rubric_text": "- Correctness (5 points): Accurately explains normalization and redundancy reduction.\n- Completeness (5 points): Discusses data integrity, related tables, and gives a relevant example.\n- Clarity (5 points): Explanation is clear, logical, and understandable.",
+  "max_score": 15,
+  "submissions": [
+    {
+      "student_id": "DB101",
+      "student_submission": "Normalization organizes data into related tables to reduce duplication and prevent update, insertion, and deletion anomalies. For example, student details can be stored once in a Students table, while course registrations are stored in a separate table linked by student ID. This reduces repeated names and helps keep information consistent."
+    },
+    {
+      "student_id": "DB102",
+      "student_submission": "Normalization makes a database more organized and reduces duplicate information. It can make updating information easier. Related tables can store students and courses."
+    },
+    {
+      "student_id": "DB103",
+      "student_submission": "Normalization means copying the same information into many tables. This adds more data and is mainly used to make every query faster."
+    },
+    {
+      "student_id": "DB104",
+      "student_submission": "Normalization is important because it keeps databases organized."
+    }
+  ]
+}
