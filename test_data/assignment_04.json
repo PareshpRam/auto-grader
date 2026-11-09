@@ -1,0 +1,22 @@
+{
+  "assignment_id": "assignment_04",
+  "title": "Simple Times Table",
+  "course": "Mathematics",
+  "prompt_text": "Solve the simple times table problems.",
+  "rubric_text": "- Correctness (5 points): Provides accurate answers to the times table problems.",
+  "max_score": 15,
+  "submissions": [
+    {
+      "student_id": "SF401",
+      "student_submission": "9 * 9 = 81"
+    },
+    {
+      "student_id": "SF402",
+      "student_submission": "7 * 3 = 21"
+    },
+    {
+      "student_id": "SF403",
+      "student_submission": "8 * 2 = 16"
+    }
+  ]
+}

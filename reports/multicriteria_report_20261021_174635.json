@@ -14,5 +14,13 @@
     "clarity_score": 5,
     "total_score": 12,
     "feedback": "Your submission accurately describes the main purpose of data normalization, which is to reduce redundant data and enforce consistency. However, it would be more comprehensive if you mentioned the importance of data integrity and how normalization contributes to it. Additionally, you could have elaborated on the benefits of normalization, such as improved query performance and reduced data inconsistencies. Overall, your writing is clear and easy to understand, which is a strength. To improve, consider expanding on the importance of data integrity and providing more specific examples of how normalization benefits the database."
+  },
+  {
+    "filename": "student_jose.txt",
+    "correctness_score": 10,
+    "completeness_score": "N/A",
+    "clarity_score": "N/A",
+    "total_score": 10,
+    "feedback": "Q1 - Correct, Q2 - Incorrect, Q3 - Correct."
   }
 ]
