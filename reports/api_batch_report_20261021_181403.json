@@ -1,0 +1,22 @@
+[
+  {
+    "student_id": "student_alice",
+    "grade_breakdown": {
+      "correctness_score": 4,
+      "completeness_score": 4,
+      "clarity_score": 4,
+      "total_score": 12,
+      "feedback": "Your submission is mostly correct, but it would be even stronger if you elaborated on the benefits of data normalization, such as improved query performance and reduced data inconsistencies. Additionally, you could have provided more specific examples of how normalization can help with data redundancy and consistency. Overall, your answer is clear and concise, but could benefit from a bit more detail and context."
+    }
+  },
+  {
+    "student_id": "student_bob",
+    "grade_breakdown": {
+      "correctness_score": 1,
+      "completeness_score": 1,
+      "clarity_score": 1,
+      "total_score": 3,
+      "feedback": "Your submission shows a significant misunderstanding of data normalization. Normalization is actually the process of organizing data in a relational database to minimize data redundancy and improve data integrity. It does not involve combining all data into a single table. Instead, it involves breaking down large tables into smaller, more focused tables, and eliminating data redundancy by moving repeated information to a separate table. To improve, please make sure to thoroughly research the topic and provide accurate information. Additionally, consider providing specific examples or explanations to support your claims."
+    }
+  }
+]

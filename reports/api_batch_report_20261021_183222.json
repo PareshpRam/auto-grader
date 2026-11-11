@@ -1,0 +1,22 @@
+[
+  {
+    "student_id": "student_alice",
+    "grade_breakdown": {
+      "correctness_score": 4,
+      "completeness_score": 5,
+      "clarity_score": 4,
+      "total_score": 13,
+      "feedback": "Your submission correctly identifies one of the main benefits of data normalization, which is reducing redundant data. However, it would be even more effective if you expanded on this point to include other reasons why normalization is important, such as improving data integrity and query performance. Additionally, consider providing specific examples or scenarios to illustrate your points. Overall, your submission is clear and easy to understand, but could benefit from more depth and detail."
+    }
+  },
+  {
+    "student_id": "student_bob",
+    "grade_breakdown": {
+      "correctness_score": 1,
+      "completeness_score": 1,
+      "clarity_score": 1,
+      "total_score": 3,
+      "feedback": "Your submission shows a lack of understanding of data normalization. Normalization is not about putting everything into one giant table, but rather about organizing data into smaller, more focused tables to reduce data redundancy and improve data integrity. It's important to provide accurate and detailed information to support your answer. For example, you could explain how normalization helps to prevent data anomalies and improve query performance. Additionally, you could provide examples of when normalization is particularly important, such as in large-scale databases or when dealing with complex relationships between data entities. To improve, make sure to thoroughly research the topic and provide clear, concise explanations to support your answers."
+    }
+  }
+]
