@@ -32,6 +32,6 @@ Ensure you have **Python** and **Ollama** installed on your system.
 
 ### 2. Clone the Repository & Install Dependencies
 ```bash
-git clone <https://github.com/PareshpRam/auto-grader.git>
+git clone https://github.com/PareshpRam/auto-grader.git
 cd auto-grader
 pip install fastapi uvicorn pydantic pytest httpx
